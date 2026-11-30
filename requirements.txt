@@ -1,0 +1,5 @@
+edge-tts>=7.0,<8
+gTTS>=2.5
+numpy>=1.26
+Pillow>=10.1
+requests>=2.31

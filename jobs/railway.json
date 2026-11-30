@@ -1,0 +1,59 @@
+{
+  "id": "railway",
+  "title": "45 डिग्री में भी रेल पटरी क्यों नहीं मुड़ती?",
+  "format": "9:16",
+  "voice": "hi-IN-MadhurNeural",
+  "music": true,
+  "scenes": [
+    {
+      "text": "45 डिग्री की गर्मी में लोहा फैलता है, फिर भी हमारी रेल की पटरियाँ टेढ़ी क्यों नहीं होतीं?",
+      "image_prompt": "long straight Indian railway track under scorching summer sun, heat haze shimmering above the rails, golden hour",
+      "highlight": "टेढ़ी"
+    },
+    {
+      "text": "पहले पटरियों के बीच छोटे-छोटे गैप छोड़े जाते थे, ताकि गर्मी में लोहा आराम से फैल सके।",
+      "image_prompt": "close-up of an old jointed railway rail with fishplate and a small expansion gap between two rails",
+      "highlight": "गैप"
+    },
+    {
+      "text": "आज ज़्यादातर रूट पर लंबी वेल्डेड पटरियाँ हैं, जिनमें कई पटरियों को जोड़कर किलोमीटरों लंबी एक ही पटरी बना दी जाती है।",
+      "image_prompt": "railway workers doing thermite welding on a rail joint, bright molten metal sparks, close-up",
+      "highlight": "वेल्डेड"
+    },
+    {
+      "text": "असली राज़ है न्यूट्रल तापमान। पटरी को एक तय तापमान पर तनाव-मुक्त करके कसा जाता है, जो इलाके के औसत रेल तापमान से थोड़ा ऊपर होता है।",
+      "image_prompt": "engineer measuring rail temperature with a contact thermometer on a long welded railway track",
+      "highlight": "न्यूट्रल"
+    },
+    {
+      "text": "अब गर्मी में पटरी फैलना चाहती है, लेकिन उसे खिसकने की जगह ही नहीं मिलती, इसलिए यह ताकत अंदर ही दबाव बनकर रह जाती है।",
+      "image_prompt": "macro shot of a steel rail glowing with heat, visual of compressive stress, dramatic lighting",
+      "highlight": "दबाव"
+    },
+    {
+      "text": "इस दबाव को थामते हैं भारी प्रीस्ट्रेस्ड कंक्रीट स्लीपर, जो पटरी को अपनी जगह पर जकड़े रखते हैं।",
+      "image_prompt": "row of heavy prestressed concrete railway sleepers under steel rails, low angle",
+      "highlight": "स्लीपर"
+    },
+    {
+      "text": "पटरी और स्लीपर को जोड़ते हैं इलास्टिक क्लिप, जो हर स्लीपर पर पटरी को लगातार दबाकर रखते हैं।",
+      "image_prompt": "close-up of an elastic rail clip fastening a steel rail to a concrete sleeper",
+      "highlight": "क्लिप"
+    },
+    {
+      "text": "नीचे और किनारों पर भरी नुकीली गिट्टी, यानी बैलास्ट, पूरे ट्रैक को दाएँ-बाएँ खिसकने से रोकती है।",
+      "image_prompt": "crushed stone ballast packed around concrete sleepers of a railway track, detailed texture",
+      "highlight": "गिट्टी"
+    },
+    {
+      "text": "लंबी पटरी के दोनों सिरों पर स्विच एक्सपेंशन जॉइंट लगते हैं, जहाँ सिरे थोड़ा आगे-पीछे खिसक सकते हैं।",
+      "image_prompt": "railway switch expansion joint with two tapered overlapping rails, top view",
+      "highlight": "एक्सपेंशन"
+    },
+    {
+      "text": "और भीषण गर्मी में ट्रैकमैन पटरियों पर गश्त करते हैं, ताकि ज़रा-सी भी गड़बड़ी तुरंत पकड़ी जा सके।",
+      "image_prompt": "Indian railway trackman in orange vest patrolling the track on a hot summer afternoon",
+      "highlight": "गश्त"
+    }
+  ]
+}

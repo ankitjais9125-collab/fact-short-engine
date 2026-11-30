@@ -1,0 +1,112 @@
+name: render-video
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "jobs/**.json"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job file to render (e.g. jobs/railway.json)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install ffmpeg + fallback fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core espeak-ng
+          ffmpeg -hide_banner -filters | grep -E " ass |xfade|zoompan"
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Find changed job files
+        id: jobs
+        run: |
+          if [ -n "${{ github.event.inputs.job }}" ]; then
+            FILES="${{ github.event.inputs.job }}"
+          else
+            FILES=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'jobs/' | grep -E '^jobs/[^/]+\.json$' | grep -v '\.status\.json$' || true)
+          fi
+          echo "Jobs: $FILES"
+          echo "files=$(echo $FILES | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+      - name: Render + publish release
+        if: steps.jobs.outputs.files != ''
+        run: |
+          set +e
+          FAIL=0
+          for f in ${{ steps.jobs.outputs.files }}; do
+            ID=$(python -c "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);print(json.loads(p.read_text(encoding='utf-8')).get('id') or p.stem)" "$f")
+            OUT="out/$ID"
+            echo "::group::render $ID ($f)"
+            python render.py "$f" --out "$OUT"
+            RC=$?
+            echo "::endgroup::"
+            # re-render: remove old releases for this id
+            gh release delete "video-$ID" --yes --cleanup-tag >/dev/null 2>&1
+            gh release delete "video-$ID-error" --yes --cleanup-tag >/dev/null 2>&1
+            if [ $RC -eq 0 ] && [ -f "$OUT/final.mp4" ]; then
+              # draft -> upload -> publish, so a visible release always has final.mp4 attached
+              gh release create "video-$ID" --draft --title "Video $ID" \
+                --notes "Rendered from $f (commit ${GITHUB_SHA::7})" "$OUT/final.mp4" \
+              && gh release edit "video-$ID" --draft=false \
+              || { echo "release upload failed for $ID"; FAIL=1; }
+            else
+              mkdir -p "$OUT"
+              [ -f "$OUT/error.txt" ] || echo "render.py exited with $RC (no error.txt)" > "$OUT/error.txt"
+              cp "$OUT/error.txt" error.txt
+              gh release create "video-$ID-error" --title "Video $ID FAILED" \
+                --notes "Render failed for $f. See error.txt" error.txt
+              FAIL=1
+            fi
+          done
+          exit $FAIL
+
+      - name: Report unexpected workflow failure
+        if: failure()
+        run: |
+          for f in ${{ steps.jobs.outputs.files }}; do
+            ID=$(python -c "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);print(json.loads(p.read_text(encoding='utf-8')).get('id') or p.stem)" "$f" 2>/dev/null || basename "$f" .json)
+            if ! gh release view "video-$ID" >/dev/null 2>&1 && ! gh release view "video-$ID-error" >/dev/null 2>&1; then
+              echo "Workflow failed before render finished (see Actions log, run ${GITHUB_RUN_ID})." > error.txt
+              gh release create "video-$ID-error" --title "Video $ID FAILED" --notes "Workflow failure" error.txt || true
+            fi
+          done
+
+      - name: Upload logs (debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-output
+          path: |
+            out/*/error.txt
+            out/*/render_info.json
+          if-no-files-found: ignore
+          retention-days: 3
